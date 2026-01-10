@@ -12,8 +12,8 @@ router= APIRouter(prefix="/auth", tags=["Auth"])
 def signup(user:UserCreate):
     with Session(engine) as session:
         existing=session.exec(
-            select(User).where(User.email == user.email).first()
-        )
+            select(User).where(User.email == user.email)
+        ).first()
         if existing:
             return {'error':'User already exist .Please log in'}
         
@@ -23,6 +23,8 @@ def signup(user:UserCreate):
         )
         session.add(new_user)
         session.commit()
+        session.refresh(new_user)
+
         return {"message": "User created"}
     
 @router.post("/login")
@@ -31,8 +33,8 @@ def login(user:UserCreate):
         db_user=session.exec(
             select(User).where(User.email == user.email).first()
         )
-        if not db_user or not verify_password(User.password.db_user.password):
-            return {"error" : "Invalid credentials"}
+        if not db_user or not verify_password(user.password, db_user.password):
+            return {"error": "Invalid credentials"}
 
         token=create_access_token({"sub": str(db_user.id)})
         return {"access_token": token ,"token_type": "bearer"}

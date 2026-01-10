@@ -14,8 +14,8 @@ router=APIRouter(prefix="/task", tags=["Tasks"])
 def create_task( task : TaskCreate, user_id: int =Depends(get_current_user)):
     with Session(engine) as session:
         new_task=Task(
-            title=Task.tiltle,
-            description=Task.title,
+            title=task.title,
+            description=task.description,
             user_id=user_id
         )
         session.add(new_task)
@@ -31,7 +31,7 @@ def get_task(
     search: Optional[str]=None,
     completed:Optional[bool]=None,
     sort: str ="created_at",
-    order: str=desc
+    order: str= "desc"
     ):
     with Session(engine) as session:
         query= session.exec(
@@ -61,12 +61,15 @@ def update_task(task_id:int,task_data :TaskCreate, user_id=Depends(get_current_u
         if not task:
             raise HTTPException(status_code=404, detail="Task Not Found")
         
-        for key,value in task_data.model_dump(exclude_unset=True).items():
-            setattr(task , key, value)
-            
-            session.add(task)
-            session.commit()
-            return task
+        for key, value in task_data.model_dump(exclude_unset=True).items():
+            setattr(task, key, value)
+
+        session.add(task)
+        session.commit()
+        session.refresh(task)
+        return task
+
+        
         
 @router.delete("/delete/{task_id}")
 def delete_task(task_id :int ,user_id : int = Depends(get_current_user)):

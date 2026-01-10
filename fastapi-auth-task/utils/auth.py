@@ -4,9 +4,9 @@ from jose import JWTError,jwt
 from utils.jwt import SECRET_KEY, ALGORITHM
 
 
-outh2scheme=OAuth2PasswordBearer(tokenUrl="/auth/login")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
-def get_current_user(token: str=Depends(outh2scheme)):
+def get_current_user(token: str = Depends(oauth2_scheme)):
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         user_id = payload.get("sub")

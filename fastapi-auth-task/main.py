@@ -3,10 +3,17 @@ from contextlib import asynccontextmanager
 from database import create_db
 from schemas.user import UserCreate
 from routers import task,auth
+
 @asynccontextmanager
-async def lifespan(app:FastAPI):
-    create_db()
+async def lifespan(app: FastAPI):
+    try:
+        create_db()
+        print("✅ Database connected")
+    except Exception as e:
+        print("❌ Database connection failed:", e)
+        raise e
     yield
+
     
 app = FastAPI(lifespan=lifespan)
 
